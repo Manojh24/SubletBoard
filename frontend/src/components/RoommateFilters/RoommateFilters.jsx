@@ -2,7 +2,11 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import { NEIGHBORHOODS } from "../../constants/neighborhoods.js";
 import { EMPTY_ROOMMATE_FILTERS } from "../../utils/roommateFilters.js";
-import { PETS_LABELS, SLEEP_LABELS } from "../../utils/roommateLabels.js";
+import {
+  GENDER_LABELS,
+  PETS_LABELS,
+  SLEEP_LABELS,
+} from "../../utils/roommateLabels.js";
 // Same sidebar look as the sublet search, so the two searches match.
 import "../SubletFilters/SubletFilters.css";
 
@@ -153,6 +157,22 @@ function RoommateFilters({ initialValues, onApply }) {
         </label>
       </fieldset>
 
+      <label htmlFor="roommate-gender">
+        Gender
+        <select
+          id="roommate-gender"
+          value={values.gender}
+          onChange={(e) => setField("gender", e.target.value)}
+        >
+          <option value="">Any</option>
+          {Object.entries(GENDER_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <label htmlFor="roommate-sleep">
         Sleep schedule
         <select
@@ -227,6 +247,7 @@ RoommateFilters.propTypes = {
     maxBudget: PropTypes.string.isRequired,
     moveInFrom: PropTypes.string.isRequired,
     moveInTo: PropTypes.string.isRequired,
+    gender: PropTypes.string.isRequired,
     sleep: PropTypes.string.isRequired,
     pets: PropTypes.string.isRequired,
     smoking: PropTypes.string.isRequired,

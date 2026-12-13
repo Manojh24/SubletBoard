@@ -51,6 +51,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+.roommate-form-required {
+  margin: 0;
+}
+
+.roommate-form-error {
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.roommate-form label [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.roommate-form-share {
+  margin-top: 8px;
+}
+
 .roommate-form .roommate-form-check {
   display: flex;
   align-items: center;
@@ -60,6 +78,7 @@
 }
 
 .roommate-form-check input {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
   margin: 0;

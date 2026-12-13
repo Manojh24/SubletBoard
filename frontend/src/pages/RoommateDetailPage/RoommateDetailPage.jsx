@@ -6,8 +6,10 @@ import {
   getRoommate,
   setRoommateHidden,
 } from "../../api/roommatesApi.js";
-import { formatDate, formatRent } from "../../utils/format.js";
+import RoommateBudget from "../../components/RoommateBudget/RoommateBudget.jsx";
+import { formatDate } from "../../utils/format.js";
 import {
+  GENDER_LABELS,
   PETS_LABELS,
   SLEEP_LABELS,
   initials,
@@ -110,13 +112,16 @@ function RoommateDetailPage() {
             </span>
             <div>
               <h1>{profile.authorName}</h1>
-              <p className="roommate-detail-budget">
-                <strong>{formatRent(profile.budget)}</strong> / month budget
-              </p>
+              <RoommateBudget
+                className="roommate-detail-budget"
+                budget={profile.budget}
+                preferredLayout={profile.preferredLayout}
+              />
             </div>
           </header>
 
-          <ul className="roommate-detail-tags" aria-label="Lifestyle">
+          <ul className="roommate-detail-tags" aria-label="Profile highlights">
+            {profile.genderPublic && <li>{GENDER_LABELS[profile.gender]}</li>}
             <li>{SLEEP_LABELS[profile.sleepSchedule]}</li>
             <li>{PETS_LABELS[profile.pets]}</li>
             <li>{smokingLabel(profile.smoking)}</li>

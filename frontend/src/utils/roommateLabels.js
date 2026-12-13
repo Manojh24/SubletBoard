@@ -3,6 +3,13 @@ import PropTypes from "prop-types";
 // Words shown for the stored roommate values. The keys match the values
 // the API saves and the search filters send.
 
+export const GENDER_LABELS = {
+  female: "Female",
+  male: "Male",
+  nonbinary: "Non-binary",
+  other: "Other",
+};
+
 export const SLEEP_LABELS = {
   early: "Early bird",
   late: "Night owl",
@@ -32,6 +39,9 @@ export const roommateShape = PropTypes.shape({
   _id: PropTypes.string.isRequired,
   authorName: PropTypes.string.isRequired,
   budget: PropTypes.number.isRequired,
+  preferredLayout: PropTypes.string,
+  gender: PropTypes.string,
+  genderPublic: PropTypes.bool,
   neighborhoods: PropTypes.arrayOf(PropTypes.string).isRequired,
   moveInDate: PropTypes.string.isRequired,
   sleepSchedule: PropTypes.oneOf(["early", "late", "flexible"]).isRequired,

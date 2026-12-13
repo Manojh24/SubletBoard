@@ -1,5 +1,6 @@
 import { NEIGHBORHOODS } from "../constants/neighborhoods.js";
 import { isValidDateString } from "./dates.js";
+import { GENDERS } from "./roommateGender.js";
 
 const SLEEP_SCHEDULES = ["early", "late", "flexible"];
 // has: I have a pet. ok: fine with pets. no: no pets please.
@@ -18,6 +19,9 @@ export function validateRoommate(body) {
   }
   const {
     budget,
+    preferredLayout = "",
+    gender = "",
+    genderPublic = false,
     neighborhoods,
     moveInDate,
     sleepSchedule,
@@ -28,6 +32,15 @@ export function validateRoommate(body) {
 
   if (!isWholeNumber(budget) || budget <= 0 || budget > 10000) {
     return { error: "Budget must be a whole number from 1 to 10000" };
+  }
+  if (!isText(preferredLayout, 0, 40)) {
+    return { error: "Preferred layout must be at most 40 characters" };
+  }
+  if (gender !== "" && !GENDERS.includes(gender)) {
+    return { error: "Unknown gender option" };
+  }
+  if (typeof genderPublic !== "boolean") {
+    return { error: "Gender visibility must be true or false" };
   }
   if (
     !Array.isArray(neighborhoods) ||
@@ -61,6 +74,9 @@ export function validateRoommate(body) {
   return {
     value: {
       budget,
+      preferredLayout: preferredLayout.trim(),
+      gender,
+      genderPublic: gender !== "" && genderPublic,
       neighborhoods,
       moveInDate: new Date(moveInDate),
       sleepSchedule,

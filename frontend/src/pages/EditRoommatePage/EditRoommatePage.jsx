@@ -9,6 +9,9 @@ import "./EditRoommatePage.css";
 function toFormValues(profile) {
   return {
     budget: String(profile.budget),
+    preferredLayout: profile.preferredLayout ?? "",
+    gender: profile.gender ?? "",
+    genderPublic: profile.genderPublic === true,
     moveInDate: toDateInputValue(profile.moveInDate),
     neighborhoods: profile.neighborhoods,
     sleepSchedule: profile.sleepSchedule,

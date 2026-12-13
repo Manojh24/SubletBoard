@@ -1,7 +1,9 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { formatDate, formatRent } from "../../utils/format.js";
+import RoommateBudget from "../RoommateBudget/RoommateBudget.jsx";
+import { formatDate } from "../../utils/format.js";
 import {
+  GENDER_LABELS,
   PETS_LABELS,
   SLEEP_LABELS,
   initials,
@@ -29,12 +31,15 @@ function RoommateCard({ roommate, children }) {
         </div>
       </header>
 
-      <p className="roommate-card-budget">
-        <strong>{formatRent(roommate.budget)}</strong> / month budget
-      </p>
+      <RoommateBudget
+        className="roommate-card-budget"
+        budget={roommate.budget}
+        preferredLayout={roommate.preferredLayout}
+      />
       <p className="roommate-card-areas">{roommate.neighborhoods.join(", ")}</p>
 
-      <ul className="roommate-card-tags" aria-label="Lifestyle">
+      <ul className="roommate-card-tags" aria-label="Profile highlights">
+        {roommate.genderPublic && <li>{GENDER_LABELS[roommate.gender]}</li>}
         <li>{SLEEP_LABELS[roommate.sleepSchedule]}</li>
         <li>{PETS_LABELS[roommate.pets]}</li>
         <li>{smokingLabel(roommate.smoking)}</li>

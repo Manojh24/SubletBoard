@@ -1,5 +1,6 @@
 import { NEIGHBORHOODS } from "../constants/neighborhoods.js";
 import { isValidDateString } from "./dates.js";
+import { GENDERS } from "./roommateGender.js";
 
 const DEFAULT_PAGE_SIZE = 12;
 const MAX_PAGE_SIZE = 50;
@@ -34,6 +35,7 @@ export function buildRoommateQuery(query) {
     maxBudget,
     moveInFrom,
     moveInTo,
+    gender,
     sleep,
     pets,
     smoking,
@@ -90,6 +92,12 @@ export function buildRoommateQuery(query) {
     return { error: "The first move-in date must be before the last one" };
   }
   if (Object.keys(moveIn).length) filter.moveInDate = moveIn;
+
+  if (!isBlank(gender)) {
+    if (!GENDERS.includes(gender)) return { error: "Unknown gender option" };
+    filter.gender = gender;
+    filter.genderPublic = true;
+  }
 
   if (!isBlank(sleep)) {
     if (!SLEEP_SCHEDULES.includes(sleep)) {

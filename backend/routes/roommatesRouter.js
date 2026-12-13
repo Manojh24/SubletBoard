@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import requireAuth from "../middleware/requireAuth.js";
 import httpError from "../utils/httpError.js";
 import { buildRoommateQuery } from "../utils/buildRoommateQuery.js";
+import { publicRoommate } from "../utils/roommateGender.js";
 import {
   validateRoommate,
   validateVisibility,
@@ -40,12 +41,13 @@ async function findOwnRoommate(req) {
   return profile;
 }
 
-// GET /api/roommates?neighborhood=&minBudget=&maxBudget=&moveInFrom=&moveInTo=&sleep=&pets=&smoking=&sort=&page=&limit=
+// GET /api/roommates?neighborhood=&minBudget=&maxBudget=&moveInFrom=&moveInTo=&gender=&sleep=&pets=&smoking=&sort=&page=&limit=
 // Hidden profiles are left out. Results never include the contact email.
 router.get("/", async (req, res) => {
   const query = buildRoommateQuery(req.query);
   if (query.error) throw httpError(400, query.error);
-  res.json(await searchRoommates(query));
+  const result = await searchRoommates(query);
+  res.json({ ...result, items: result.items.map(publicRoommate) });
 });
 
 // GET /api/roommates/mine (must stay above /:id)
@@ -69,7 +71,7 @@ router.get("/:id", async (req, res) => {
   }
 
   const showEmail = owner || Boolean(req.user);
-  const { authorEmail, ...rest } = profile;
+  const { authorEmail, ...rest } = owner ? profile : publicRoommate(profile);
   res.json({
     ...rest,
     ...(showEmail && { authorEmail }),
