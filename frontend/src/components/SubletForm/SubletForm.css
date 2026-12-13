@@ -46,6 +46,11 @@
   font-weight: 500;
 }
 
+/* The grid gap already spaces the note, so drop the paragraph margin. */
+.sublet-form-note {
+  margin: 0;
+}
+
 .sublet-form-count {
   justify-self: end;
   font-variant-numeric: tabular-nums;

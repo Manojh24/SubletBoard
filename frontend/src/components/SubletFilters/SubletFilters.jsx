@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { NEIGHBORHOODS } from "../../constants/neighborhoods.js";
+import { NEAR_CAMPUS, NEIGHBORHOODS } from "../../constants/neighborhoods.js";
 import { EMPTY_FILTERS } from "../../utils/subletFilters.js";
 import "./SubletFilters.css";
 
@@ -85,6 +85,7 @@ function SubletFilters({ initialValues, onApply }) {
           )}
         </legend>
         <p className="filters-hint">
+          <span className="filters-dot" aria-hidden="true" />
           New to Boston? Fenway, Mission Hill, Longwood and Roxbury are closest
           to campus.
         </p>
@@ -97,6 +98,11 @@ function SubletFilters({ initialValues, onApply }) {
               aria-pressed={values.neighborhoods.includes(name)}
               onClick={() => toggleNeighborhood(name)}
             >
+              {/* The hint above names these in words, so the dot is only a
+                  visual marker. */}
+              {NEAR_CAMPUS.includes(name) && (
+                <span className="filters-dot" aria-hidden="true" />
+              )}
               {name}
             </button>
           ))}

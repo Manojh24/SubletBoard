@@ -104,7 +104,7 @@ function SubletForm({ initialValues, onSubmit, submitLabel }) {
         </p>
       )}
 
-      <p className="hint sublet-form-wide">
+      <p className="hint sublet-form-wide sublet-form-note">
         All fields are required unless marked optional.
       </p>
 
