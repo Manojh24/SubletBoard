@@ -87,6 +87,10 @@ On a phone:
 | Jiaying Guo | [Google Slides](https://docs.google.com/presentation/d/1afbz4ZV1ONuz97Up50KFeHn6-_NBZc4-eR_-MSkoPNQ/edit?usp=sharing) | [Video](https://drive.google.com/file/d/12_3IDjP76QZK2xlkVfPEhb4J76QjS0cF/view?usp=sharing)   |
 | Yanli Wang  | [Google Slides](https://drive.google.com/drive/folders/1BhFrhYaWvC7Awt5wX8JZcn-sODwnkNa8?usp=sharing)                 | [Video](https://drive.google.com/drive/folders/1BhFrhYaWvC7Awt5wX8JZcn-sODwnkNa8?usp=sharing) |
 
+### Yanli’s Usability Report
+
+[Three participant interviews and the roommate usability study report (Google Drive)](https://drive.google.com/drive/folders/12_3m82tr7utoieQaeT3zVSf82AdYQvEm?usp=sharing)
+
 ## How to Use
 
 You can browse and search without an account. To post a sublet, create a roommate profile or see a contact email, sign up or use the demo account:
