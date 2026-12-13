@@ -17,3 +17,7 @@ export const NEIGHBORHOODS = [
   "Somerville",
   "South End",
 ];
+
+// The neighborhoods closest to the Northeastern campus. The search filters
+// mark them so students who are new to Boston know where to start.
+export const NEAR_CAMPUS = ["Fenway", "Longwood", "Mission Hill", "Roxbury"];

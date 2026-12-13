@@ -2,6 +2,8 @@
    components. Each component keeps its own styles in its own CSS file. */
 :root {
   --font: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Serif for page and section titles, paired with Manrope for the text. */
+  --font-heading: "Fraunces", Georgia, serif;
 
   --color-bg: #f5f2ec;
   --color-surface: #fffdf9;
@@ -52,6 +54,13 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* Page and section titles use the serif. Card titles stay in Manrope,
+   because the serif is too heavy at that small size. */
+h1,
+h2:not(.sublet-card-title, .roommate-card-name) {
+  font-family: var(--font-heading);
 }
 
 p,
