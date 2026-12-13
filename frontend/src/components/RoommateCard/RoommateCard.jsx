@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import RoommateBudget from "../RoommateBudget/RoommateBudget.jsx";
-import { formatDate } from "../../utils/format.js";
+import { formatMoveInDate } from "../../utils/format.js";
 import {
   GENDER_LABELS,
   PETS_LABELS,
@@ -26,7 +26,8 @@ function RoommateCard({ roommate, children }) {
             <Link to={`/roommates/${roommate._id}`}>{roommate.authorName}</Link>
           </h2>
           <p className="roommate-card-move-in">
-            Moving in {formatDate(roommate.moveInDate)}
+            Moving in{" "}
+            {formatMoveInDate(roommate.moveInDate, roommate.moveInEndDate)}
           </p>
         </div>
       </header>
@@ -35,6 +36,7 @@ function RoommateCard({ roommate, children }) {
         className="roommate-card-budget"
         budget={roommate.budget}
         preferredLayout={roommate.preferredLayout}
+        openSpots={roommate.household?.openSpots}
       />
       <p className="roommate-card-areas">{roommate.neighborhoods.join(", ")}</p>
 

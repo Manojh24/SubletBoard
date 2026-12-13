@@ -19,11 +19,13 @@ export function validateRoommate(body) {
   }
   const {
     budget,
-    preferredLayout = "",
+    preferredLayout = null,
+    household = null,
     gender = "",
     genderPublic = false,
     neighborhoods,
     moveInDate,
+    moveInEndDate = "",
     sleepSchedule,
     pets,
     smoking,
@@ -33,8 +35,58 @@ export function validateRoommate(body) {
   if (!isWholeNumber(budget) || budget <= 0 || budget > 10000) {
     return { error: "Budget must be a whole number from 1 to 10000" };
   }
-  if (!isText(preferredLayout, 0, 40)) {
-    return { error: "Preferred layout must be at most 40 characters" };
+  if (
+    preferredLayout !== null &&
+    (typeof preferredLayout !== "object" || Array.isArray(preferredLayout))
+  ) {
+    return {
+      error: "Preferred layout must contain numeric room counts or be blank",
+    };
+  }
+  const { bedrooms = null, bathrooms = null } = preferredLayout ?? {};
+  if (bedrooms !== null && (!Number.isSafeInteger(bedrooms) || bedrooms < 0)) {
+    return { error: "Bedrooms must be a nonnegative whole number" };
+  }
+  if (
+    bathrooms !== null &&
+    (typeof bathrooms !== "number" ||
+      bathrooms < 0 ||
+      !Number.isSafeInteger(bathrooms * 2))
+  ) {
+    return {
+      error: "Bathrooms must be a nonnegative number in half-bath increments",
+    };
+  }
+  let householdDetails = null;
+  if (household !== null) {
+    if (typeof household !== "object" || Array.isArray(household)) {
+      return { error: "Invalid household details" };
+    }
+    if (bedrooms === null || bathrooms === null) {
+      return { error: "Enter the bedroom and bathroom counts for your place" };
+    }
+    const { openSpots, about = "", listingUrl = "" } = household;
+    if (!Number.isSafeInteger(openSpots) || openSpots < 1) {
+      return { error: "Open spots must be a positive whole number" };
+    }
+    if (!isText(about, 0, 500)) {
+      return { error: "About the household must be at most 500 characters" };
+    }
+    if (typeof listingUrl !== "string")
+      return { error: "Invalid listing or photo link" };
+    const url = listingUrl.trim();
+    if (
+      url &&
+      (!URL.canParse(url) ||
+        !["http:", "https:"].includes(new URL(url).protocol))
+    ) {
+      return { error: "Enter a full http or https listing or photo link" };
+    }
+    householdDetails = {
+      openSpots,
+      about: about.trim(),
+      listingUrl: url ? new URL(url).href : "",
+    };
   }
   if (gender !== "" && !GENDERS.includes(gender)) {
     return { error: "Unknown gender option" };
@@ -42,12 +94,8 @@ export function validateRoommate(body) {
   if (typeof genderPublic !== "boolean") {
     return { error: "Gender visibility must be true or false" };
   }
-  if (
-    !Array.isArray(neighborhoods) ||
-    neighborhoods.length < 1 ||
-    neighborhoods.length > 3
-  ) {
-    return { error: "Please choose 1 to 3 neighborhoods" };
+  if (!Array.isArray(neighborhoods) || neighborhoods.length < 1) {
+    return { error: "Please choose at least one neighborhood" };
   }
   if (!neighborhoods.every((n) => NEIGHBORHOODS.includes(n))) {
     return { error: "Please choose neighborhoods from the list" };
@@ -57,6 +105,12 @@ export function validateRoommate(body) {
   }
   if (!isValidDateString(moveInDate)) {
     return { error: "Move-in date must be a valid date (YYYY-MM-DD)" };
+  }
+  if (moveInEndDate !== "" && !isValidDateString(moveInEndDate)) {
+    return { error: "Latest move-in date must be a valid date (YYYY-MM-DD)" };
+  }
+  if (moveInEndDate && moveInEndDate < moveInDate) {
+    return { error: "Latest move-in date cannot be before the earliest date" };
   }
   if (!SLEEP_SCHEDULES.includes(sleepSchedule)) {
     return { error: 'Sleep schedule must be "early", "late" or "flexible"' };
@@ -74,11 +128,16 @@ export function validateRoommate(body) {
   return {
     value: {
       budget,
-      preferredLayout: preferredLayout.trim(),
+      household: householdDetails,
+      preferredLayout:
+        bedrooms === null && bathrooms === null
+          ? null
+          : { bedrooms, bathrooms },
       gender,
       genderPublic: gender !== "" && genderPublic,
       neighborhoods,
       moveInDate: new Date(moveInDate),
+      moveInEndDate: moveInEndDate ? new Date(moveInEndDate) : null,
       sleepSchedule,
       pets,
       smoking,

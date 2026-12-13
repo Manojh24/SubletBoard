@@ -7,10 +7,16 @@ import "./RoommateForm.css";
 
 const EMPTY_VALUES = {
   budget: "",
-  preferredLayout: "",
+  hasPlace: false,
+  openSpots: "",
+  householdAbout: "",
+  listingUrl: "",
+  bedrooms: "",
+  bathrooms: "",
   gender: "",
   genderPublic: false,
   moveInDate: "",
+  moveInEndDate: "",
   neighborhoods: [],
   sleepSchedule: "",
   pets: "",
@@ -18,7 +24,6 @@ const EMPTY_VALUES = {
   bio: "",
 };
 
-const MAX_NEIGHBORHOODS = 3;
 const BIO_MAX = 500;
 
 // Same rules as the server, so most mistakes are shown before sending.
@@ -34,11 +39,36 @@ function checkValues(v) {
     errors.budget = "Enter a whole number from 1 to 10,000.";
   }
   if (!v.moveInDate) errors.moveInDate = "Please choose a move-in date.";
+  const bedrooms = Number(v.bedrooms);
+  const bathrooms = Number(v.bathrooms);
+  if (bedrooms < 0 || !Number.isSafeInteger(bedrooms)) {
+    errors.bedrooms = "Enter a nonnegative whole number of bedrooms.";
+  }
+  if (bathrooms < 0 || !Number.isSafeInteger(bathrooms * 2)) {
+    errors.bathrooms = "Enter a nonnegative bathroom count in steps of 0.5.";
+  }
+  if (v.hasPlace) {
+    if (v.bedrooms === "") errors.bedrooms = "Enter the number of bedrooms.";
+    if (v.bathrooms === "") errors.bathrooms = "Enter the number of bathrooms.";
+    const spots = Number(v.openSpots);
+    if (!Number.isSafeInteger(spots) || spots < 1) {
+      errors.openSpots =
+        "Enter how many roommates you still need (at least 1).";
+    }
+    const url = v.listingUrl.trim();
+    if (
+      url &&
+      (!URL.canParse(url) ||
+        !["http:", "https:"].includes(new URL(url).protocol))
+    ) {
+      errors.listingUrl = "Enter a full http or https link.";
+    }
+  }
+  if (v.moveInEndDate && v.moveInEndDate < v.moveInDate) {
+    errors.moveInEndDate = "Choose the earliest move-in date or a later date.";
+  }
   if (v.neighborhoods.length < 1) {
     errors.neighborhoods = "Please choose at least one neighborhood.";
-  }
-  if (v.neighborhoods.length > MAX_NEIGHBORHOODS) {
-    errors.neighborhoods = `Please choose at most ${MAX_NEIGHBORHOODS} neighborhoods.`;
   }
   if (!v.sleepSchedule)
     errors.sleepSchedule = "Please choose your sleep schedule.";
@@ -122,10 +152,26 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
     try {
       await onSubmit({
         budget: Number(values.budget),
-        preferredLayout: values.preferredLayout.trim(),
+        household: values.hasPlace
+          ? {
+              openSpots: Number(values.openSpots),
+              about: values.householdAbout.trim(),
+              listingUrl: values.listingUrl.trim(),
+            }
+          : null,
+        preferredLayout:
+          values.bedrooms === "" && values.bathrooms === ""
+            ? null
+            : {
+                bedrooms:
+                  values.bedrooms === "" ? null : Number(values.bedrooms),
+                bathrooms:
+                  values.bathrooms === "" ? null : Number(values.bathrooms),
+              },
         gender: values.gender,
         genderPublic: values.genderPublic,
         moveInDate: values.moveInDate,
+        moveInEndDate: values.moveInEndDate,
         neighborhoods: values.neighborhoods,
         sleepSchedule: values.sleepSchedule,
         pets: values.pets,
@@ -138,7 +184,41 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
     }
   }
 
-  const full = values.neighborhoods.length >= MAX_NEIGHBORHOODS;
+  const layoutFields = (
+    <fieldset className="roommate-form-layout roommate-form-wide">
+      <legend>
+        {values.hasPlace ? "Layout" : "Preferred layout (optional)"}
+      </legend>
+      <label>
+        Bedrooms{values.hasPlace && " *"}
+        <input
+          name="bedrooms"
+          required={values.hasPlace}
+          type="number"
+          min="0"
+          step="1"
+          value={values.bedrooms}
+          onChange={handleChange}
+          {...errorProps("bedrooms")}
+        />
+        {fieldError("bedrooms")}
+      </label>
+      <label>
+        Bathrooms{values.hasPlace && " *"}
+        <input
+          name="bathrooms"
+          required={values.hasPlace}
+          type="number"
+          min="0"
+          step="0.5"
+          value={values.bathrooms}
+          onChange={handleChange}
+          {...errorProps("bathrooms")}
+        />
+        {fieldError("bathrooms")}
+      </label>
+    </fieldset>
+  );
 
   return (
     <form className="roommate-form" onSubmit={handleSubmit} noValidate>
@@ -153,9 +233,6 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
       </p>
       <label htmlFor="roommate-budget">
         Monthly budget ($) *
-        <span className="hint">
-          The most you can pay for your share of the rent.
-        </span>
         <input
           id="roommate-budget"
           name="budget"
@@ -170,33 +247,9 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
           {...errorProps("budget")}
         />
         {fieldError("budget")}
-      </label>
-
-      <label htmlFor="roommate-move-in">
-        Move-in date *<span className="hint">The day you want to move in.</span>
-        <input
-          id="roommate-move-in"
-          name="moveInDate"
-          type="date"
-          required
-          value={values.moveInDate}
-          onChange={handleChange}
-          {...errorProps("moveInDate")}
-        />
-        {fieldError("moveInDate")}
-      </label>
-
-      <label htmlFor="roommate-layout">
-        Preferred layout
-        <input
-          id="roommate-layout"
-          name="preferredLayout"
-          type="text"
-          placeholder="e.g. 2 bed / 2 bath"
-          maxLength={40}
-          value={values.preferredLayout}
-          onChange={handleChange}
-        />
+        <span className="hint">
+          The most you can pay for your share of the rent.
+        </span>
       </label>
 
       <div>
@@ -229,12 +282,42 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
         )}
       </div>
 
+      <label htmlFor="roommate-move-in">
+        Earliest move-in date *
+        <input
+          id="roommate-move-in"
+          name="moveInDate"
+          type="date"
+          required
+          value={values.moveInDate}
+          onChange={handleChange}
+          {...errorProps("moveInDate")}
+        />
+        {fieldError("moveInDate")}
+      </label>
+
+      <label htmlFor="roommate-move-in-end">
+        Latest move-in date (optional)
+        <input
+          id="roommate-move-in-end"
+          name="moveInEndDate"
+          type="date"
+          min={values.moveInDate || undefined}
+          value={values.moveInEndDate}
+          onChange={handleChange}
+          {...errorProps("moveInEndDate")}
+        />
+        {fieldError("moveInEndDate")}
+        <span className="hint">Leave blank if you have one move-in date.</span>
+      </label>
+
+      {!values.hasPlace && layoutFields}
+
       <fieldset className="roommate-form-wide" {...errorProps("neighborhoods")}>
         <legend>
           Preferred neighborhoods *
           <span className="hint">
-            Choose up to {MAX_NEIGHBORHOODS}. ({values.neighborhoods.length}{" "}
-            chosen)
+            Select all that work for you. ({values.neighborhoods.length} chosen)
           </span>
         </legend>
         <div className="roommate-form-hoods">
@@ -247,7 +330,6 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
                   name="neighborhoods"
                   value={n}
                   checked={checked}
-                  disabled={full && !checked}
                   onChange={handleNeighborhood}
                 />
                 {n}
@@ -325,6 +407,59 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
         </span>
       </label>
 
+      <label className="roommate-form-check roommate-form-wide">
+        <input
+          type="checkbox"
+          name="hasPlace"
+          checked={values.hasPlace}
+          onChange={handleChange}
+        />
+        I already have a place
+      </label>
+
+      {values.hasPlace && (
+        <>
+          {layoutFields}
+          <label>
+            Open spots *
+            <input
+              name="openSpots"
+              type="number"
+              min="1"
+              step="1"
+              required
+              value={values.openSpots}
+              onChange={handleChange}
+              {...errorProps("openSpots")}
+            />
+            {fieldError("openSpots")}
+          </label>
+          <label>
+            Listing or photo link (optional)
+            <input
+              name="listingUrl"
+              type="url"
+              placeholder="https://"
+              value={values.listingUrl}
+              onChange={handleChange}
+              {...errorProps("listingUrl")}
+            />
+            {fieldError("listingUrl")}
+          </label>
+          <label className="roommate-form-wide">
+            About the household (optional)
+            <textarea
+              name="householdAbout"
+              placeholder="Two of us share a 3-bed, 2-bath apartment and are looking for one more roommate. The total rent is $3,600 per month. Split three ways, that’s $1,200 per person."
+              rows={5}
+              maxLength={BIO_MAX}
+              value={values.householdAbout}
+              onChange={handleChange}
+            />
+          </label>
+        </>
+      )}
+
       <div className="roommate-form-wide roommate-form-actions">
         <button type="submit" className="button" disabled={submitting}>
           {submitting ? "Saving..." : submitLabel}
@@ -338,10 +473,16 @@ function RoommateForm({ initialValues, onSubmit, submitLabel, cancelTo }) {
 RoommateForm.propTypes = {
   initialValues: PropTypes.shape({
     budget: PropTypes.string,
-    preferredLayout: PropTypes.string,
+    hasPlace: PropTypes.bool,
+    openSpots: PropTypes.string,
+    listingUrl: PropTypes.string,
+    householdAbout: PropTypes.string,
+    bedrooms: PropTypes.string,
+    bathrooms: PropTypes.string,
     gender: PropTypes.string,
     genderPublic: PropTypes.bool,
     moveInDate: PropTypes.string,
+    moveInEndDate: PropTypes.string,
     neighborhoods: PropTypes.arrayOf(PropTypes.string),
     sleepSchedule: PropTypes.string,
     pets: PropTypes.string,

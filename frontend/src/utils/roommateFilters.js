@@ -6,6 +6,8 @@ export const EMPTY_ROOMMATE_FILTERS = {
   neighborhoods: [],
   minBudget: "",
   maxBudget: "",
+  bedrooms: "",
+  bathrooms: "",
   moveInFrom: "",
   moveInTo: "",
   gender: "",
@@ -18,6 +20,8 @@ export const EMPTY_ROOMMATE_FILTERS = {
 const TEXT_KEYS = [
   "minBudget",
   "maxBudget",
+  "bedrooms",
+  "bathrooms",
   "moveInFrom",
   "moveInTo",
   "gender",

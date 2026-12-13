@@ -35,15 +35,22 @@ export function initials(name = "") {
 }
 
 // PropTypes shape for a profile as the search API returns it.
+export const layoutShape = PropTypes.shape({
+  bedrooms: PropTypes.number,
+  bathrooms: PropTypes.number,
+});
+
 export const roommateShape = PropTypes.shape({
   _id: PropTypes.string.isRequired,
   authorName: PropTypes.string.isRequired,
   budget: PropTypes.number.isRequired,
-  preferredLayout: PropTypes.string,
+  preferredLayout: layoutShape,
+  household: PropTypes.shape({ openSpots: PropTypes.number.isRequired }),
   gender: PropTypes.string,
   genderPublic: PropTypes.bool,
   neighborhoods: PropTypes.arrayOf(PropTypes.string).isRequired,
   moveInDate: PropTypes.string.isRequired,
+  moveInEndDate: PropTypes.string,
   sleepSchedule: PropTypes.oneOf(["early", "late", "flexible"]).isRequired,
   pets: PropTypes.oneOf(["has", "ok", "no"]).isRequired,
   smoking: PropTypes.bool.isRequired,

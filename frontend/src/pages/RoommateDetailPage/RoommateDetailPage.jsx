@@ -7,7 +7,7 @@ import {
   setRoommateHidden,
 } from "../../api/roommatesApi.js";
 import RoommateBudget from "../../components/RoommateBudget/RoommateBudget.jsx";
-import { formatDate } from "../../utils/format.js";
+import { formatMoveInDate } from "../../utils/format.js";
 import {
   GENDER_LABELS,
   PETS_LABELS,
@@ -116,6 +116,7 @@ function RoommateDetailPage() {
                 className="roommate-detail-budget"
                 budget={profile.budget}
                 preferredLayout={profile.preferredLayout}
+                openSpots={profile.household?.openSpots}
               />
             </div>
           </header>
@@ -134,7 +135,9 @@ function RoommateDetailPage() {
             </div>
             <div>
               <dt>Move-in date</dt>
-              <dd>{formatDate(profile.moveInDate)}</dd>
+              <dd>
+                {formatMoveInDate(profile.moveInDate, profile.moveInEndDate)}
+              </dd>
             </div>
             <div>
               <dt>Sleep schedule</dt>
@@ -213,6 +216,22 @@ function RoommateDetailPage() {
         </aside>
       </div>
 
+      {profile.household &&
+        (profile.household.about || profile.household.listingUrl) && (
+          <section className="roommate-detail-bio">
+            <h2>About the household</h2>
+            {profile.household.about && <p>{profile.household.about}</p>}
+            {profile.household.listingUrl && (
+              <a
+                href={profile.household.listingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View listing or photos
+              </a>
+            )}
+          </section>
+        )}
       <section className="roommate-detail-bio">
         <h2>About me</h2>
         <p>{profile.bio}</p>

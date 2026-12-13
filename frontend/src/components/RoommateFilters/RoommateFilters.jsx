@@ -51,6 +51,7 @@ function RoommateFilters({ initialValues, onApply }) {
   }
 
   function handleSortChange(event) {
+    if (!event.currentTarget.form.reportValidity()) return;
     const next = { ...values, sort: event.target.value };
     setValues(next);
     apply(next);
@@ -131,6 +132,32 @@ function RoommateFilters({ initialValues, onApply }) {
             inputMode="numeric"
             value={values.maxBudget}
             onChange={(e) => setField("maxBudget", e.target.value)}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset className="filters-row">
+        <legend>Preferred layout</legend>
+        <label>
+          Bedrooms
+          <input
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Any"
+            value={values.bedrooms}
+            onChange={(e) => setField("bedrooms", e.target.value)}
+          />
+        </label>
+        <label>
+          Bathrooms
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            placeholder="Any"
+            value={values.bathrooms}
+            onChange={(e) => setField("bathrooms", e.target.value)}
           />
         </label>
       </fieldset>
@@ -245,6 +272,8 @@ RoommateFilters.propTypes = {
     neighborhoods: PropTypes.arrayOf(PropTypes.string).isRequired,
     minBudget: PropTypes.string.isRequired,
     maxBudget: PropTypes.string.isRequired,
+    bedrooms: PropTypes.string.isRequired,
+    bathrooms: PropTypes.string.isRequired,
     moveInFrom: PropTypes.string.isRequired,
     moveInTo: PropTypes.string.isRequired,
     gender: PropTypes.string.isRequired,

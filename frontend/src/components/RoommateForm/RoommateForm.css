@@ -1,6 +1,6 @@
 .roommate-form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   padding: 24px;
   border-radius: var(--radius-lg);
@@ -35,8 +35,21 @@
   font-weight: 500;
 }
 
+.roommate-form input:not([type="checkbox"]),
+.roommate-form select {
+  min-height: 42px;
+}
+
 .roommate-form textarea {
   resize: vertical;
+}
+
+.roommate-form textarea[name="householdAbout"]::placeholder {
+  color: var(--color-muted);
+}
+
+.roommate-form textarea[name="householdAbout"]:focus::placeholder {
+  opacity: 0;
 }
 
 .roommate-form .hint {
@@ -111,6 +124,11 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
+}
+
+.roommate-form .roommate-form-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: inherit;
 }
 
 .roommate-form-hoods {
