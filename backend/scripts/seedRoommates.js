@@ -1,14 +1,16 @@
 // Creates 1,200 synthetic roommate profiles, one for each synthetic student,
 // plus one for the demo account so My profile can be shown in the demo.
-// Only profiles marked seeded: true are replaced. Real profiles are kept.
+// --replace-all replaces every roommate profile, including manual entries.
+// --preview generates and validates profiles without connecting to MongoDB.
 //
 // This script does not read the users collection: the roommate feature is
 // independent of the sublet feature. Each synthetic profile gets its own
 // Faker name, email and a fixed author id outside the range seed:users uses.
 import "dotenv/config";
 import { ObjectId } from "mongodb";
-import { closeDB, connectDB } from "../db/connection.js";
-import { createIndexes } from "../db/indexes.js";
+import { closeDB, connectDB, getClient } from "../db/connection.js";
+import { validateRoommate } from "../utils/validateRoommate.js";
+import { createRoommateIndexes } from "../db/indexes.js";
 import {
   DEMO_USER_EMAIL,
   DEMO_USER_ID,
@@ -23,8 +25,9 @@ const HIDDEN_SHARE = 0.1;
 const FIRST_AUTHOR_NUMBER = 10001;
 
 const faker = setUpFaker();
-const db = await connectDB();
-await createIndexes();
+const hasPlace = faker.helpers.shuffle(
+  Array.from({ length: ROOMMATE_COUNT }, (_, i) => i < ROOMMATE_COUNT * 0.2),
+);
 
 const docs = [
   generateRoommate(
@@ -34,6 +37,7 @@ const docs = [
       name: DEMO_USER_NAME,
       email: DEMO_USER_EMAIL,
     },
+    false,
     false,
   ),
 ];
@@ -52,20 +56,47 @@ for (let i = 0; i < ROOMMATE_COUNT; i++) {
     email: `${handle}${n}@seed.subletboard.app`,
   };
   const hidden = faker.datatype.boolean({ probability: HIDDEN_SHARE });
-  docs.push(generateRoommate(faker, author, hidden));
+  docs.push(generateRoommate(faker, author, hidden, hasPlace[i]));
 }
 
-const roommates = db.collection("roommates");
-const { deletedCount } = await roommates.deleteMany({ seeded: true });
-// If the demo account already made its own profile in the app, keep it
-// (one profile per student) and skip the seeded one.
-const demoHasProfile = await roommates.findOne({
-  authorId: new ObjectId(DEMO_USER_ID),
-});
-if (demoHasProfile) docs.shift();
-await roommates.insertMany(docs);
-const hiddenCount = docs.filter((d) => d.hidden).length;
+for (const doc of docs) {
+  const checked = validateRoommate({
+    ...doc,
+    moveInDate: doc.moveInDate.toISOString().slice(0, 10),
+    moveInEndDate: doc.moveInEndDate?.toISOString().slice(0, 10) ?? "",
+  });
+  if (checked.error) throw new Error(checked.error);
+}
 console.log(
-  `Roommates: removed ${deletedCount} seeded, added ${docs.length} (${hiddenCount} hidden, demo: ${DEMO_USER_EMAIL})`,
+  `Generated ${docs.length} profiles: ${docs.filter((d) => d.household).length} with a place, ${docs.filter((d) => !d.household && d.preferredLayout).length} seeking a place with a layout preference, ${docs.filter((d) => !d.preferredLayout).length} with no layout preference.`,
 );
-await closeDB();
+
+if (!process.argv.includes("--preview")) {
+  try {
+    const db = await connectDB();
+    const roommates = db.collection("roommates");
+    await createRoommateIndexes(roommates);
+    const replaceAll = process.argv.includes("--replace-all");
+    async function replaceProfiles(session) {
+      await roommates.deleteMany(replaceAll ? {} : { seeded: true }, {
+        session,
+      });
+      const keepDemo =
+        !replaceAll &&
+        (await roommates.findOne({ authorId: docs[0].authorId }, { session }));
+      const result = await roommates.insertMany(
+        keepDemo ? docs.slice(1) : docs,
+        { session },
+      );
+      return result.insertedCount;
+    }
+    const inserted = replaceAll
+      ? await getClient().withSession((session) =>
+          session.withTransaction(() => replaceProfiles(session)),
+        )
+      : await replaceProfiles();
+    console.log(`Saved ${inserted} roommate profiles.`);
+  } finally {
+    await closeDB();
+  }
+}

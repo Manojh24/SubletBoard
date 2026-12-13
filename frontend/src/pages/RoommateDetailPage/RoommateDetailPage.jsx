@@ -6,8 +6,10 @@ import {
   getRoommate,
   setRoommateHidden,
 } from "../../api/roommatesApi.js";
-import { formatDate, formatRent } from "../../utils/format.js";
+import RoommateBudget from "../../components/RoommateBudget/RoommateBudget.jsx";
+import { formatMoveInDate } from "../../utils/format.js";
 import {
+  GENDER_LABELS,
   PETS_LABELS,
   SLEEP_LABELS,
   initials,
@@ -110,13 +112,17 @@ function RoommateDetailPage() {
             </span>
             <div>
               <h1>{profile.authorName}</h1>
-              <p className="roommate-detail-budget">
-                <strong>{formatRent(profile.budget)}</strong> / month budget
-              </p>
+              <RoommateBudget
+                className="roommate-detail-budget"
+                budget={profile.budget}
+                preferredLayout={profile.preferredLayout}
+                openSpots={profile.household?.openSpots}
+              />
             </div>
           </header>
 
-          <ul className="roommate-detail-tags" aria-label="Lifestyle">
+          <ul className="roommate-detail-tags" aria-label="Profile highlights">
+            {profile.genderPublic && <li>{GENDER_LABELS[profile.gender]}</li>}
             <li>{SLEEP_LABELS[profile.sleepSchedule]}</li>
             <li>{PETS_LABELS[profile.pets]}</li>
             <li>{smokingLabel(profile.smoking)}</li>
@@ -129,7 +135,9 @@ function RoommateDetailPage() {
             </div>
             <div>
               <dt>Move-in date</dt>
-              <dd>{formatDate(profile.moveInDate)}</dd>
+              <dd>
+                {formatMoveInDate(profile.moveInDate, profile.moveInEndDate)}
+              </dd>
             </div>
             <div>
               <dt>Sleep schedule</dt>
@@ -208,6 +216,22 @@ function RoommateDetailPage() {
         </aside>
       </div>
 
+      {profile.household &&
+        (profile.household.about || profile.household.listingUrl) && (
+          <section className="roommate-detail-bio">
+            <h2>About the household</h2>
+            {profile.household.about && <p>{profile.household.about}</p>}
+            {profile.household.listingUrl && (
+              <a
+                href={profile.household.listingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View listing or photos
+              </a>
+            )}
+          </section>
+        )}
       <section className="roommate-detail-bio">
         <h2>About me</h2>
         <p>{profile.bio}</p>

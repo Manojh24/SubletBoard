@@ -2,7 +2,11 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import { NEIGHBORHOODS } from "../../constants/neighborhoods.js";
 import { EMPTY_ROOMMATE_FILTERS } from "../../utils/roommateFilters.js";
-import { PETS_LABELS, SLEEP_LABELS } from "../../utils/roommateLabels.js";
+import {
+  GENDER_LABELS,
+  PETS_LABELS,
+  SLEEP_LABELS,
+} from "../../utils/roommateLabels.js";
 // Same sidebar look as the sublet search, so the two searches match.
 import "../SubletFilters/SubletFilters.css";
 
@@ -47,6 +51,7 @@ function RoommateFilters({ initialValues, onApply }) {
   }
 
   function handleSortChange(event) {
+    if (!event.currentTarget.form.reportValidity()) return;
     const next = { ...values, sort: event.target.value };
     setValues(next);
     apply(next);
@@ -132,6 +137,32 @@ function RoommateFilters({ initialValues, onApply }) {
       </fieldset>
 
       <fieldset className="filters-row">
+        <legend>Preferred layout</legend>
+        <label>
+          Bedrooms
+          <input
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Any"
+            value={values.bedrooms}
+            onChange={(e) => setField("bedrooms", e.target.value)}
+          />
+        </label>
+        <label>
+          Bathrooms
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            placeholder="Any"
+            value={values.bathrooms}
+            onChange={(e) => setField("bathrooms", e.target.value)}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset className="filters-row">
         <legend>Moving in between</legend>
         <label htmlFor="roommate-move-in-from">
           From
@@ -152,6 +183,22 @@ function RoommateFilters({ initialValues, onApply }) {
           />
         </label>
       </fieldset>
+
+      <label htmlFor="roommate-gender">
+        Gender
+        <select
+          id="roommate-gender"
+          value={values.gender}
+          onChange={(e) => setField("gender", e.target.value)}
+        >
+          <option value="">Any</option>
+          {Object.entries(GENDER_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label htmlFor="roommate-sleep">
         Sleep schedule
@@ -225,8 +272,11 @@ RoommateFilters.propTypes = {
     neighborhoods: PropTypes.arrayOf(PropTypes.string).isRequired,
     minBudget: PropTypes.string.isRequired,
     maxBudget: PropTypes.string.isRequired,
+    bedrooms: PropTypes.string.isRequired,
+    bathrooms: PropTypes.string.isRequired,
     moveInFrom: PropTypes.string.isRequired,
     moveInTo: PropTypes.string.isRequired,
+    gender: PropTypes.string.isRequired,
     sleep: PropTypes.string.isRequired,
     pets: PropTypes.string.isRequired,
     smoking: PropTypes.string.isRequired,

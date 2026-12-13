@@ -9,6 +9,11 @@ export function formatDate(iso) {
   });
 }
 
+export function formatMoveInDate(startIso, endIso) {
+  if (!endIso || startIso === endIso) return formatDate(startIso);
+  return formatDateRange(startIso, endIso);
+}
+
 export function formatDateRange(startIso, endIso) {
   return `${formatDate(startIso)} – ${formatDate(endIso)}`;
 }

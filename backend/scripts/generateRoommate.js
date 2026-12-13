@@ -76,7 +76,7 @@ const BIO_PARTS = {
     (p) => `I'm a first-year master's student in ${p}.`,
     (p) => `I study ${p} and I'm starting a new semester in Boston.`,
     (p) => `Second-year ${p} student coming back from co-op.`,
-    (p) => `I'm a PhD student in ${p} looking for a place to share.`,
+    (p) => `I'm a PhD student in ${p}.`,
   ],
   sleep: {
     early: [
@@ -121,7 +121,7 @@ const BIO_PARTS = {
   ],
   looking: [
     "Looking for a clean, respectful roommate.",
-    "Hoping to find someone easygoing to split a 2BR.",
+    "Hoping to find someone easygoing to share an apartment.",
     "Looking for one or two roommates to find a place together.",
     "Happy to look at apartments together.",
   ],
@@ -133,10 +133,10 @@ function pick(faker, options) {
 }
 
 // Builds one synthetic roommate profile for the given author.
-export function generateRoommate(faker, author, hidden) {
+export function generateRoommate(faker, author, hidden, hasPlace) {
   const neighborhoods = faker.helpers.arrayElements(NEIGHBORHOODS, {
     min: 1,
-    max: 3,
+    max: hasPlace ? 1 : 6,
   });
   const average =
     neighborhoods.reduce((sum, n) => sum + AREA_BUDGET[n], 0) /
@@ -145,6 +145,41 @@ export function generateRoommate(faker, author, hidden) {
   const budget = Math.min(2200, Math.max(800, Math.round(rawBudget / 50) * 50));
 
   const moveInDate = new Date(faker.helpers.arrayElement(MOVE_IN_DATES));
+  const windowDays = faker.helpers.arrayElement([0, 0, 7, 14, 30]);
+  const moveInEndDate = windowDays
+    ? new Date(moveInDate.getTime() + windowDays * 86400000)
+    : null;
+  const bedrooms = faker.helpers.arrayElement([2, 2, 3, 3, 4]);
+  const bathrooms = faker.helpers.arrayElement(
+    bedrooms === 2 ? [1, 1.5, 2] : [1.5, 2, 2.5],
+  );
+  const preferredLayout =
+    hasPlace || faker.datatype.boolean({ probability: 0.7 })
+      ? { bedrooms, bathrooms }
+      : null;
+  let household = null;
+  if (hasPlace) {
+    const openSpots = faker.number.int({ min: 1, max: bedrooms - 1 });
+    const occupied = bedrooms - openSpots;
+    const residents =
+      occupied === 1 ? "I live" : `There are ${occupied} of us living`;
+    const split = budget.toLocaleString("en-US");
+    const total = (bedrooms * budget).toLocaleString("en-US");
+    household = {
+      openSpots,
+      about: `${residents} in a ${bedrooms}-bed, ${bathrooms}-bath apartment in ${neighborhoods[0]}. Total rent is $${total} a month, or $${split} per person when all rooms are filled.`,
+      listingUrl: "",
+    };
+  }
+  const gender = faker.helpers.arrayElement([
+    "",
+    "female",
+    "male",
+    "nonbinary",
+    "other",
+  ]);
+  const genderPublic =
+    Boolean(gender) && faker.datatype.boolean({ probability: 0.65 });
   const sleepSchedule = pick(faker, SLEEP_SCHEDULES);
   const pets = pick(faker, PETS);
   const smoking = faker.datatype.boolean({ probability: 0.1 });
@@ -156,7 +191,9 @@ export function generateRoommate(faker, author, hidden) {
     faker.helpers.arrayElement(BIO_PARTS.pets[pets]),
     faker.helpers.arrayElement(BIO_PARTS.smoking[smoking]),
     ...faker.helpers.arrayElements(BIO_PARTS.habits, { min: 1, max: 2 }),
-    faker.helpers.arrayElement(BIO_PARTS.looking),
+    hasPlace
+      ? "Looking for a roommate to join our household."
+      : faker.helpers.arrayElement(BIO_PARTS.looking),
   ]
     .join(" ")
     .slice(0, 500);
@@ -167,6 +204,11 @@ export function generateRoommate(faker, author, hidden) {
     budget,
     neighborhoods,
     moveInDate,
+    moveInEndDate,
+    preferredLayout,
+    household,
+    gender,
+    genderPublic,
     sleepSchedule,
     pets,
     smoking,

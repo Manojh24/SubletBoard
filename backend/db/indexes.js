@@ -13,7 +13,10 @@ export async function createIndexes() {
     sublets.createIndex({ startDate: 1, endDate: 1 }),
   ]);
 
-  const roommates = db.collection("roommates");
+  await createRoommateIndexes(db.collection("roommates"));
+}
+
+export async function createRoommateIndexes(roommates) {
   await Promise.all([
     // One profile per student.
     roommates.createIndex({ authorId: 1 }, { unique: true }),
