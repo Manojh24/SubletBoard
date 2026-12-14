@@ -161,12 +161,9 @@ function SubletDetailPage() {
                 </p>
               )}
               <div className="sublet-detail-actions">
-                <Link to={`/sublets/${sublet._id}/edit`} className="button">
-                  Edit
-                </Link>
                 <button
                   type="button"
-                  className="button button-secondary"
+                  className="button"
                   onClick={handleToggleStatus}
                   disabled={busy}
                 >
@@ -174,6 +171,12 @@ function SubletDetailPage() {
                     ? "Mark as rented"
                     : "Mark as available"}
                 </button>
+                <Link
+                  to={`/sublets/${sublet._id}/edit`}
+                  className="button button-secondary"
+                >
+                  Edit
+                </Link>
                 <button
                   type="button"
                   className="button button-danger"

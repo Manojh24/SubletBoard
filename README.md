@@ -96,6 +96,11 @@ On a phone:
 
 [Three participant interviews and the roommate usability study report (Google Drive)](https://drive.google.com/drive/folders/12_3m82tr7utoieQaeT3zVSf82AdYQvEm?usp=sharing)
 
+### Jiaying's Usability Report
+
+- [Sublet listings usability study report (PDF)](design/Usability_Study_Report_Jiaying_Guo.pdf)
+- Recordings: [Participant 1](https://drive.google.com/file/d/1SjCbjQjWSvSK-jGClipb7XRuF8A3GHV4/view?usp=sharing), [Participant 2](https://drive.google.com/file/d/1eApmexN2qc4zrm-wuGean8ATxzOAbw9_/view?usp=sharing), [Participant 3](https://drive.google.com/file/d/1q8Vy2EgOS6t4r8tYp_PLmidYIvjrQ0lM/view?usp=sharing)
+
 ## How to Use
 
 You can browse and search without an account. To post a sublet, create a roommate profile or see a contact email, sign up or use the demo account:
@@ -112,9 +117,16 @@ You can browse and search without an account. To post a sublet, create a roommat
 
 The deployed app runs on Render's free plan. If it has not been used for a while, the first page can take about a minute to load.
 
+## Design
+
+- Fonts: Fraunces, a serif, for page and section titles, and Manrope, a sans serif, for everything else. The serif makes titles feel warm, like a notice board, and Manrope stays easy to read at small sizes in forms and cards.
+- Colors: a warm off-white background (`#f5f2ec`) with dark green (`#2f6a52`) as the one accent color. Green is used for the main action on each page, gray for secondary actions like Clear and Edit, and red only for Delete. All text meets WCAG AA contrast.
+- Search filters: a green dot marks the four neighborhoods closest to campus, and a hint above the buttons names them, because a participant in our usability study did not know where Fenway was.
+- Accessibility: every page can be used with the keyboard only (with a "Skip to content" link), and the pages pass axe with no violations.
+
 ## Tech Stack
 
-- Frontend: React (hooks), React Router, Fetch API, PropTypes, Vite, Manrope font (Google Fonts)
+- Frontend: React (hooks), React Router, Fetch API, PropTypes, Vite, Fraunces and Manrope fonts (Google Fonts)
 - Backend: Node.js, Express 5
 - Authentication: Passport (local strategy) with sessions saved in MongoDB (connect-mongo)
 - Database: MongoDB (native Node.js driver)

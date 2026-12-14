@@ -56,6 +56,18 @@
   font-weight: 500;
 }
 
+/* Green dot that marks the neighborhoods closest to campus. The same dot
+   starts the hint, so the meaning is explained right above the buttons. */
+.filters-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  vertical-align: 1px;
+}
+
 .filters-chips {
   display: flex;
   flex-wrap: wrap;
