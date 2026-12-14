@@ -80,6 +80,11 @@ On a phone:
 - Design document and mockups: [design/DesignDocument.md](design/DesignDocument.md)
 - Demo video: <https://youtu.be/ZEBFYs22h-U>
 
+### Final Project Slides and Demo Video
+
+- [Yanli Wang – Slides Presentation](https://youtu.be/TIny_cyeVyo)
+- [Yanli Wang – Demo Video](https://youtu.be/LyDey8r8oQY)
+
 ### Slides
 
 | Author      | Slides                                                                                                                | Slides presentation                                                                           |
