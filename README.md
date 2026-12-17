@@ -222,12 +222,21 @@ You need Node.js 20 or newer and a MongoDB database (for example a free MongoDB 
    npm install
    ```
 
-5. Run both in development, each in its own terminal, and open the address that Vite prints (usually http://localhost:5173). Vite sends `/api` requests to the Express server on port 3000.
+5. Run the backend and frontend in separate terminals. Start each terminal in the `SubletBoard` repository root.
+
+   Backend terminal:
 
    ```bash
    cd backend && npm run dev
+   ```
+
+   Frontend terminal:
+
+   ```bash
    cd frontend && npm run dev
    ```
+
+   Open the address that Vite prints (usually http://localhost:5173). Vite sends `/api` requests to the Express server on port 3000.
 
 6. To run it like production, build the frontend and start the backend. Express serves the built app at http://localhost:3000.
 
